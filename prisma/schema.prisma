@@ -51,7 +51,6 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  // Business info
   companyName   String?
   nif           String?
   address       String?
@@ -62,7 +61,6 @@ model User {
   iban          String?
   logo          String?
 
-  // Invoice settings
   defaultTaxRate    Float   @default(21)
   invoicePrefix     String  @default("INV")
   nextInvoiceNumber Int     @default(1)
@@ -74,6 +72,7 @@ model User {
   clients   Client[]
   services  Service[]
   invoices  Invoice[]
+  deliveryNotes DeliveryNote[]
 }
 
 
@@ -95,6 +94,7 @@ model Client {
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   invoices Invoice[]
+  deliveryNotes DeliveryNote[]
 }
 
 
@@ -128,7 +128,7 @@ model Invoice {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  number    String        // e.g. "INV-2024-001"
+  number    String        // "INV-2024-001"
   status    InvoiceStatus @default(DRAFT)
   issueDate DateTime      @default(now())
   dueDate   DateTime
@@ -143,6 +143,7 @@ model Invoice {
   user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   client Client        @relation(fields: [clientId], references: [id])
   items  InvoiceItem[]
+  deliveryNote DeliveryNote?
 }
 
 
@@ -157,4 +158,53 @@ model InvoiceItem {
   total       Float
 
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+
+enum DeliveryNoteStatus {
+  DRAFT
+  SENT
+  SIGNED
+  CONVERTED
+}
+
+model DeliveryNote {
+  id        String   @id @default(cuid())
+  userId    String
+  clientId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  number      String
+  status      DeliveryNoteStatus @default(DRAFT)
+  issueDate   DateTime           @default(now())
+  deliveryDate DateTime?
+  notes       String?
+  signedAt    DateTime?
+  signatureUrl String?
+
+  invoiceId   String?  @unique
+  invoice     Invoice? @relation(fields: [invoiceId], references: [id])
+
+  subtotal    Float @default(0)
+  taxRate     Float @default(21)
+  taxAmount   Float @default(0)
+  total       Float @default(0)
+
+  user   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client Client             @relation(fields: [clientId], references: [id])
+  items  DeliveryNoteItem[]
+}
+
+model DeliveryNoteItem {
+  id             String @id @default(cuid())
+  deliveryNoteId String
+  position       Int    @default(0)
+
+  description String
+  quantity    Float  @default(1)
+  unitPrice   Float
+  total       Float
+
+  deliveryNote DeliveryNote @relation(fields: [deliveryNoteId], references: [id], onDelete: Cascade)
 }

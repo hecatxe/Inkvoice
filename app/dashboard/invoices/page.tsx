@@ -1,0 +1,71 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { FileText, Plus } from "lucide-react";
+import { formatCurrency, formatDate, getStatusLabel, getStatusColor } from "@/utils";
+
+export const metadata = { title: "Facturas" };
+
+export default async function InvoicesPage() {
+  const session = await getServerSession(authOptions);
+
+  const invoices = await prisma.invoice.findMany({
+    where: { userId: session!.user.id },
+    include: { client: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-2xl font-bold text-zinc-900">Facturas</h1>
+          <p className="text-zinc-500 mt-1">{invoices.length} facturas en total</p>
+        </div>
+        <button className="flex items-center gap-2 bg-zinc-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors">
+          <Plus className="w-4 h-4" />
+          Nueva factura
+        </button>
+      </div>
+
+      {invoices.length === 0 ? (
+        <div className="text-center py-16 text-zinc-400">
+          <FileText className="w-10 h-10 mx-auto mb-3 opacity-40" />
+          <p className="font-medium">No tienes facturas todavía</p>
+          <p className="text-sm mt-1">Crea tu primera factura</p>
+        </div>
+      ) : (
+        <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-zinc-100 bg-zinc-50">
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">Número</th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">Cliente</th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">Fecha</th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">Vencimiento</th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">Total</th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoices.map((invoice) => (
+                <tr key={invoice.id} className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50 transition-colors cursor-pointer">
+                  <td className="px-4 py-3 font-medium text-zinc-900">{invoice.number}</td>
+                  <td className="px-4 py-3 text-zinc-600">{invoice.client.name}</td>
+                  <td className="px-4 py-3 text-zinc-500">{formatDate(invoice.issueDate)}</td>
+                  <td className="px-4 py-3 text-zinc-500">{formatDate(invoice.dueDate)}</td>
+                  <td className="px-4 py-3 font-medium text-zinc-900">{formatCurrency(invoice.total)}</td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(invoice.status)}`}>
+                      {getStatusLabel(invoice.status)}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

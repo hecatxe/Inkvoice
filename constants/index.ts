@@ -1,4 +1,4 @@
-import { InvoiceStatus } from "@prisma/client";
+import { InvoiceStatus, DeliveryNoteStatus } from "@prisma/client";
 
 export const NAV_ITEMS = [
   { label: "Dashboard", href: "/", icon: "LayoutDashboard" },
@@ -47,4 +47,11 @@ export const CHART_COLORS = [
   "#10b981",
   "#3b82f6",
   "#f97316",
+] as const;
+
+export const DELIVERY_NOTE_STATUSES = [
+  { value: DeliveryNoteStatus.DRAFT, label: "Borrador" },
+  { value: DeliveryNoteStatus.SENT, label: "Enviado" },
+  { value: DeliveryNoteStatus.SIGNED, label: "Firmado" },
+  { value: DeliveryNoteStatus.CONVERTED, label: "Convertido" },
 ] as const;

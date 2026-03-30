@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { InvoiceStatus } from "@prisma/client";
+import { InvoiceStatus, DeliveryNoteStatus } from "@prisma/client";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -77,6 +77,26 @@ export function getStatusColor(status: InvoiceStatus): string {
     PAID: "bg-emerald-100 text-emerald-700",
     OVERDUE: "bg-red-100 text-red-700",
     CANCELLED: "bg-zinc-100 text-zinc-400",
+  };
+  return colors[status];
+}
+
+export function getDeliveryNoteStatusLabel(status: DeliveryNoteStatus): string {
+  const labels: Record<DeliveryNoteStatus, string> = {
+    DRAFT: "Borrador",
+    SENT: "Enviado",
+    SIGNED: "Firmado",
+    CONVERTED: "Convertido",
+  };
+  return labels[status];
+}
+
+export function getDeliveryNoteStatusColor(status: DeliveryNoteStatus): string {
+  const colors: Record<DeliveryNoteStatus, string> = {
+    DRAFT: "bg-zinc-100 text-zinc-600",
+    SENT: "bg-blue-100 text-blue-700",
+    SIGNED: "bg-emerald-100 text-emerald-700",
+    CONVERTED: "bg-violet-100 text-violet-700",
   };
   return colors[status];
 }

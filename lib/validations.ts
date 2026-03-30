@@ -52,7 +52,26 @@ export const settingsSchema = z.object({
   defaultDueDays: z.number().min(1).max(365),
 });
 
+export const deliveryNoteItemSchema = z.object({
+  id: z.string().optional(),
+  description: z.string().min(1, "La descripción es obligatoria").max(200),
+  quantity: z.number().min(0.01, "La cantidad debe ser mayor que 0"),
+  unitPrice: z.number().min(0, "El precio debe ser positivo"),
+  total: z.number(),
+});
+
+export const deliveryNoteSchema = z.object({
+  clientId: z.string().min(1, "El cliente es obligatorio"),
+  issueDate: z.string().min(1, "La fecha de emisión es obligatoria"),
+  deliveryDate: z.string().optional(),
+  taxRate: z.number().min(0).max(100),
+  notes: z.string().max(500).optional().or(z.literal("")),
+  items: z.array(deliveryNoteItemSchema).min(1, "Añade al menos un concepto"),
+});
+
+
 export type ClientSchema = z.infer<typeof clientSchema>;
 export type ServiceSchema = z.infer<typeof serviceSchema>;
 export type InvoiceSchema = z.infer<typeof invoiceSchema>;
 export type SettingsSchema = z.infer<typeof settingsSchema>;
+export type DeliveryNoteSchema = z.infer<typeof deliveryNoteSchema>;

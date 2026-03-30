@@ -7,7 +7,9 @@ import {
   Users,
   Briefcase,
   Settings,
+  ClipboardList,
 } from "lucide-react";
+import SignOutButton from "@/components/signout";
 
 interface NavItemProps {
   href: string;
@@ -58,6 +60,11 @@ export default async function DashboardLayout({
             label="Facturas"
           />
           <NavItem
+            href="/dashboard/delivery-notes"
+            icon={<ClipboardList className="w-4 h-4" />}
+            label="Albaranes"
+          />
+          <NavItem
             href="/dashboard/clients"
             icon={<Users className="w-4 h-4" />}
             label="Clientes"
@@ -69,12 +76,13 @@ export default async function DashboardLayout({
           />
         </nav>
 
-        <div className="p-4 border-t border-zinc-200">
+        <div className="p-4 border-t border-zinc-200 space-y-1">
           <NavItem
             href="/dashboard/settings"
             icon={<Settings className="w-4 h-4" />}
             label="Ajustes"
           />
+          <SignOutButton />
         </div>
       </aside>
 
