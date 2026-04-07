@@ -2,15 +2,21 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Client, Service } from "@prisma/client";
+import { Client, Service, Invoice, InvoiceItem } from "@prisma/client";
 import { Plus, Trash2, ChevronDown } from "lucide-react";
 import { TAX_RATES, DUE_DAYS_OPTIONS } from "@/constants";
-import { formatCurrency, addDays, formatDateInput, calculateItemTotal } from "@/utils";
+import {
+  formatCurrency,
+  addDays,
+  formatDateInput,
+  calculateItemTotal,
+} from "@/utils";
 import type { InvoiceItemForm } from "@/types";
 
 interface Props {
   clients: Client[];
   services: Service[];
+  invoice?: Invoice & { items: InvoiceItem[] };
 }
 
 const emptyItem = (): InvoiceItemForm => ({
@@ -20,24 +26,42 @@ const emptyItem = (): InvoiceItemForm => ({
   total: 0,
 });
 
-export default function InvoiceForm({ clients, services }: Props) {
+export default function InvoiceForm({ clients, services, invoice }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const today = new Date();
-  const [clientId, setClientId] = useState("");
-  const [issueDate, setIssueDate] = useState(formatDateInput(today));
-  const [dueDate, setDueDate] = useState(formatDateInput(addDays(today, 30)));
-  const [taxRate, setTaxRate] = useState(21);
-  const [notes, setNotes] = useState("");
-  const [items, setItems] = useState<InvoiceItemForm[]>([emptyItem()]);
-
+  const [clientId, setClientId] = useState(invoice?.clientId ?? "");
+  const [issueDate, setIssueDate] = useState(
+    invoice ? formatDateInput(invoice.issueDate) : formatDateInput(today),
+  );
+  const [dueDate, setDueDate] = useState(
+    invoice
+      ? formatDateInput(invoice.dueDate)
+      : formatDateInput(addDays(today, 30)),
+  );
+  const [taxRate, setTaxRate] = useState(invoice?.taxRate ?? 21);
+  const [notes, setNotes] = useState(invoice?.notes ?? "");
+  const [items, setItems] = useState<InvoiceItemForm[]>(
+    invoice?.items.map((item) => ({
+      id: item.id,
+      description: item.description,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      total: item.total,
+    })) ?? [emptyItem()],
+  );
   const subtotal = items.reduce((sum, item) => sum + item.total, 0);
   const taxAmount = subtotal * (taxRate / 100);
   const total = subtotal + taxAmount;
+  const isEditing = !!invoice;
 
-  function updateItem(index: number, field: keyof InvoiceItemForm, value: string | number) {
+  function updateItem(
+    index: number,
+    field: keyof InvoiceItemForm,
+    value: string | number,
+  ) {
     setItems((prev) => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [field]: value };
@@ -45,7 +69,7 @@ export default function InvoiceForm({ clients, services }: Props) {
       if (field === "quantity" || field === "unitPrice") {
         updated[index].total = calculateItemTotal(
           Number(updated[index].quantity),
-          Number(updated[index].unitPrice)
+          Number(updated[index].unitPrice),
         );
       }
 
@@ -98,10 +122,21 @@ export default function InvoiceForm({ clients, services }: Props) {
       return;
     }
 
-    const res = await fetch("/api/invoices", {
-      method: "POST",
+    const url = isEditing ? `/api/invoices/${invoice.id}` : "/api/invoices";
+
+    const method = isEditing ? "PUT" : "POST";
+
+    const res = await fetch(url, {
+      method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clientId, issueDate, dueDate, taxRate, notes, items }),
+      body: JSON.stringify({
+        clientId,
+        issueDate,
+        dueDate,
+        taxRate,
+        notes,
+        items,
+      }),
     });
 
     const data = await res.json();
@@ -118,11 +153,9 @@ export default function InvoiceForm({ clients, services }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-
       <div className="bg-white rounded-xl border border-zinc-200 p-6">
         <h2 className="font-semibold text-zinc-900 mb-4">Datos generales</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
           <div className="md:col-span-2">
             <label className="block text-sm font-medium text-zinc-700 mb-1">
               Cliente <span className="text-red-500">*</span>
@@ -144,7 +177,11 @@ export default function InvoiceForm({ clients, services }: Props) {
             </div>
             {clients.length === 0 && (
               <p className="text-xs text-amber-600 mt-1">
-                No tienes clientes. <a href="/dashboard/clients" className="underline">Crea uno primero</a>.
+                No tienes clientes.{" "}
+                <a href="/dashboard/clients" className="underline">
+                  Crea uno primero
+                </a>
+                .
               </p>
             )}
           </div>
@@ -229,7 +266,6 @@ export default function InvoiceForm({ clients, services }: Props) {
         <div className="space-y-3">
           {items.map((item, index) => (
             <div key={index} className="grid grid-cols-12 gap-2 items-start">
-
               <div className="col-span-12 md:col-span-5">
                 {index === 0 && (
                   <label className="block text-xs font-medium text-zinc-500 mb-1">
@@ -240,7 +276,9 @@ export default function InvoiceForm({ clients, services }: Props) {
                   <input
                     type="text"
                     value={item.description}
-                    onChange={(e) => updateItem(index, "description", e.target.value)}
+                    onChange={(e) =>
+                      updateItem(index, "description", e.target.value)
+                    }
                     placeholder="Descripción del servicio"
                     className="flex-1 px-3 py-2 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
                   />
@@ -274,7 +312,13 @@ export default function InvoiceForm({ clients, services }: Props) {
                   value={item.quantity}
                   min={0}
                   step="0.01"
-                  onChange={(e) => updateItem(index, "quantity", parseFloat(e.target.value) || 0)}
+                  onChange={(e) =>
+                    updateItem(
+                      index,
+                      "quantity",
+                      parseFloat(e.target.value) || 0,
+                    )
+                  }
                   className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
                 />
               </div>
@@ -290,7 +334,13 @@ export default function InvoiceForm({ clients, services }: Props) {
                   value={item.unitPrice}
                   min={0}
                   step="0.01"
-                  onChange={(e) => updateItem(index, "unitPrice", parseFloat(e.target.value) || 0)}
+                  onChange={(e) =>
+                    updateItem(
+                      index,
+                      "unitPrice",
+                      parseFloat(e.target.value) || 0,
+                    )
+                  }
                   className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
                 />
               </div>
@@ -306,9 +356,7 @@ export default function InvoiceForm({ clients, services }: Props) {
                 </div>
               </div>
               <div className="col-span-1">
-                {index === 0 && (
-                  <div className="mb-1 h-4" />
-                )}
+                {index === 0 && <div className="mb-1 h-4" />}
                 <button
                   type="button"
                   onClick={() => removeItem(index)}
@@ -336,21 +384,29 @@ export default function InvoiceForm({ clients, services }: Props) {
         <div className="flex flex-col items-end gap-2 text-sm">
           <div className="flex justify-between w-full max-w-xs">
             <span className="text-zinc-500">Subtotal</span>
-            <span className="font-medium text-zinc-900">{formatCurrency(subtotal)}</span>
+            <span className="font-medium text-zinc-900">
+              {formatCurrency(subtotal)}
+            </span>
           </div>
           <div className="flex justify-between w-full max-w-xs">
             <span className="text-zinc-500">IVA ({taxRate}%)</span>
-            <span className="font-medium text-zinc-900">{formatCurrency(taxAmount)}</span>
+            <span className="font-medium text-zinc-900">
+              {formatCurrency(taxAmount)}
+            </span>
           </div>
           <div className="flex justify-between w-full max-w-xs pt-2 border-t border-zinc-200">
             <span className="font-semibold text-zinc-900">Total</span>
-            <span className="font-bold text-lg text-zinc-900">{formatCurrency(total)}</span>
+            <span className="font-bold text-lg text-zinc-900">
+              {formatCurrency(total)}
+            </span>
           </div>
         </div>
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 px-4 py-3 rounded-lg">{error}</p>
+        <p className="text-sm text-red-600 bg-red-50 px-4 py-3 rounded-lg">
+          {error}
+        </p>
       )}
 
       <div className="flex justify-end gap-3">
@@ -366,7 +422,11 @@ export default function InvoiceForm({ clients, services }: Props) {
           disabled={loading}
           className="px-6 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? "Creando..." : "Crear factura"}
+          {loading
+            ? "Guardando..."
+            : isEditing
+              ? "Guardar cambios"
+              : "Crear factura"}
         </button>
       </div>
     </form>

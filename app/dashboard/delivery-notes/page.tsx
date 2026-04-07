@@ -1,8 +1,15 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { ClipboardList, Plus } from "lucide-react";
-import { formatCurrency, formatDate, getDeliveryNoteStatusLabel, getDeliveryNoteStatusColor } from "@/utils";
+import { ClipboardList, Plus, FileText, Pencil } from "lucide-react";
+import {
+  formatCurrency,
+  formatDate,
+  getDeliveryNoteStatusLabel,
+  getDeliveryNoteStatusColor,
+} from "@/utils";
+import Link from "next/link";
+import ConvertToInvoiceButton from "@/components/delivery-notes/convert-to-invoice-button";
 
 export const metadata = { title: "Albaranes" };
 
@@ -20,12 +27,17 @@ export default async function DeliveryNotesPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-bold text-zinc-900">Albaranes</h1>
-          <p className="text-zinc-500 mt-1">{deliveryNotes.length} albaranes en total</p>
+          <p className="text-zinc-500 mt-1">
+            {deliveryNotes.length} albaranes en total
+          </p>
         </div>
-        <button className="flex items-center gap-2 bg-zinc-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors">
+        <Link
+          href="/dashboard/delivery-notes/new"
+          className="flex items-center gap-2 bg-zinc-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors"
+        >
           <Plus className="w-4 h-4" />
           Nuevo albarán
-        </button>
+        </Link>
       </div>
 
       {deliveryNotes.length === 0 ? (
@@ -39,24 +51,47 @@ export default async function DeliveryNotesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-zinc-100 bg-zinc-50">
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">Número</th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">Cliente</th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">Emisión</th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">Entrega</th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">Total</th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">Estado</th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">Factura</th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                  Número
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                  Cliente
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                  Emisión
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                  Entrega
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                  Total
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                  Estado
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                  Acciones
+                </th>
+                <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                  Editar
+                </th>
               </tr>
             </thead>
             <tbody>
               {deliveryNotes.map((note) => (
                 <tr
                   key={note.id}
-                  className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50 transition-colors cursor-pointer"
+                  className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50 transition-colors"
                 >
-                  <td className="px-4 py-3 font-medium text-zinc-900">{note.number}</td>
-                  <td className="px-4 py-3 text-zinc-600">{note.client.name}</td>
-                  <td className="px-4 py-3 text-zinc-500">{formatDate(note.issueDate)}</td>
+                  <td className="px-4 py-3 font-medium text-zinc-900">
+                    {note.number}
+                  </td>
+                  <td className="px-4 py-3 text-zinc-600">
+                    {note.client.name}
+                  </td>
+                  <td className="px-4 py-3 text-zinc-500">
+                    {formatDate(note.issueDate)}
+                  </td>
                   <td className="px-4 py-3 text-zinc-500">
                     {note.deliveryDate ? formatDate(note.deliveryDate) : "—"}
                   </td>
@@ -64,19 +99,32 @@ export default async function DeliveryNotesPage() {
                     {formatCurrency(note.total)}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDeliveryNoteStatusColor(note.status)}`}>
+                    <span
+                      className={`px-2 py-1 rounded-full text-xs font-medium ${getDeliveryNoteStatusColor(note.status)}`}
+                    >
                       {getDeliveryNoteStatusLabel(note.status)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     {note.status === "CONVERTED" ? (
-                      <span className="text-violet-600 text-xs font-medium">
-                        ✓ Convertido
+                      <span className="text-violet-600 text-xs font-medium flex items-center gap-1">
+                        <FileText className="w-3 h-3" />
+                        Convertido
                       </span>
                     ) : (
-                      <span className="text-zinc-300 text-xs">—</span>
+                      <ConvertToInvoiceButton deliveryNoteId={note.id} />
                     )}
                   </td>
+                   <td className="px-4 py-3">
+                     <Link
+                    href={`/dashboard/delivery-notes/${note.id}/edit`}
+                    className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    Editar
+                  </Link>
+                  </td>
+                 
                 </tr>
               ))}
             </tbody>
