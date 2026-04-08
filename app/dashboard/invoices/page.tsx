@@ -1,11 +1,12 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { FileText, Pencil, Plus } from "lucide-react";
+import { FileText, Plus, Pencil } from "lucide-react";
 import { formatCurrency, formatDate } from "@/utils";
 import Link from "next/link";
-import DownloadPDFButton from "@/components/invoices/download-pdf-button";
 import StatusSelect from "@/components/invoices/status-select";
+import DownloadPDFButton from "@/components/invoices/download-pdf-button";
+import DeleteButton from "@/components/delete-button";
 
 export const metadata = { title: "Facturas" };
 
@@ -68,16 +69,13 @@ export default async function InvoicesPage() {
                 <th className="text-left px-4 py-3 font-medium text-zinc-500">
                   Acciones
                 </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Editar
-                </th>
               </tr>
             </thead>
             <tbody>
               {invoices.map((invoice) => (
                 <tr
                   key={invoice.id}
-                  className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50 transition-colors cursor-pointer"
+                  className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50 transition-colors"
                 >
                   <td className="px-4 py-3 font-medium text-zinc-900">
                     {invoice.number}
@@ -101,19 +99,23 @@ export default async function InvoicesPage() {
                     />
                   </td>
                   <td className="px-4 py-3">
-                    <DownloadPDFButton
-                      invoiceId={invoice.id}
-                      invoiceNumber={invoice.number}
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/dashboard/invoices/${invoice.id}/edit`}
-                      className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
-                    >
-                      <Pencil className="w-3 h-3" />
-                      Editar
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <DownloadPDFButton
+                        invoiceId={invoice.id}
+                        invoiceNumber={invoice.number}
+                      />
+                      <Link
+                        href={`/dashboard/invoices/${invoice.id}/edit`}
+                        className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                      >
+                        <Pencil className="w-3 h-3" />
+                        Editar
+                      </Link>
+                      <DeleteButton
+                        endpoint={`/api/invoices/${invoice.id}`}
+                        onSuccess="/dashboard/invoices"
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

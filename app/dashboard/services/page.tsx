@@ -1,9 +1,10 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Briefcase, Pencil, Plus } from "lucide-react";
+import { Briefcase, Plus, Pencil } from "lucide-react";
 import { formatCurrency } from "@/utils";
 import Link from "next/link";
+import DeleteButton from "@/components/delete-button";
 
 export const metadata = { title: "Servicios" };
 
@@ -73,20 +74,26 @@ export default async function ServicesPage() {
                   <td className="px-4 py-3 text-zinc-500">
                     {service.description ?? "—"}
                   </td>
-                  <td className="px-4 py-3 text-zinc-900 font-medium">
+                  <td className="px-4 py-3 font-medium text-zinc-900">
                     {formatCurrency(service.unitPrice)}
                   </td>
                   <td className="px-4 py-3 text-zinc-500">
                     {service.unit ?? "—"}
                   </td>
                   <td className="px-4 py-3">
-                    <Link
-                      href={`/dashboard/services/${service.id}/edit`}
-                      className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
-                    >
-                      <Pencil className="w-3 h-3" />
-                      Editar
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <Link
+                        href={`/dashboard/services/${service.id}/edit`}
+                        className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                      >
+                        <Pencil className="w-3 h-3" />
+                        Editar
+                      </Link>
+                      <DeleteButton
+                        endpoint={`/api/services/${service.id}`}
+                        onSuccess="/dashboard/services"
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

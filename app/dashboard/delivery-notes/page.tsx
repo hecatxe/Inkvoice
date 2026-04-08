@@ -10,6 +10,7 @@ import {
 } from "@/utils";
 import Link from "next/link";
 import ConvertToInvoiceButton from "@/components/delivery-notes/convert-to-invoice-button";
+import DeleteButton from "@/components/delete-button";
 
 export const metadata = { title: "Albaranes" };
 
@@ -72,9 +73,6 @@ export default async function DeliveryNotesPage() {
                 <th className="text-left px-4 py-3 font-medium text-zinc-500">
                   Acciones
                 </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Editar
-                </th>
               </tr>
             </thead>
             <tbody>
@@ -106,25 +104,31 @@ export default async function DeliveryNotesPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    {note.status === "CONVERTED" ? (
-                      <span className="text-violet-600 text-xs font-medium flex items-center gap-1">
-                        <FileText className="w-3 h-3" />
-                        Convertido
-                      </span>
-                    ) : (
-                      <ConvertToInvoiceButton deliveryNoteId={note.id} />
-                    )}
+                    <div className="flex items-center gap-3">
+                      {note.status !== "CONVERTED" && (
+                        <>
+                          <ConvertToInvoiceButton deliveryNoteId={note.id} />
+                          <Link
+                            href={`/dashboard/delivery-notes/${note.id}/edit`}
+                            className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            Editar
+                          </Link>
+                          <DeleteButton
+                            endpoint={`/api/delivery-notes/${note.id}`}
+                            onSuccess="/dashboard/delivery-notes"
+                          />
+                        </>
+                      )}
+                      {note.status === "CONVERTED" && (
+                        <span className="text-violet-600 text-xs font-medium flex items-center gap-1">
+                          <FileText className="w-3 h-3" />
+                          Convertido
+                        </span>
+                      )}
+                    </div>
                   </td>
-                   <td className="px-4 py-3">
-                     <Link
-                    href={`/dashboard/delivery-notes/${note.id}/edit`}
-                    className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
-                  >
-                    <Pencil className="w-3 h-3" />
-                    Editar
-                  </Link>
-                  </td>
-                 
                 </tr>
               ))}
             </tbody>

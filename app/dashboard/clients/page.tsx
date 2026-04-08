@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Users, Plus, Pencil } from "lucide-react";
 import Link from "next/link";
+import DeleteButton from "@/components/delete-button";
 
 export const metadata = { title: "Clientes" };
 
@@ -79,13 +80,19 @@ export default async function ClientsPage() {
                     {client.nif ?? "—"}
                   </td>
                   <td className="px-4 py-3">
-                    <Link
-                      href={`/dashboard/clients/${client.id}/edit`}
-                      className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
-                    >
-                      <Pencil className="w-3 h-3" />
-                      Editar
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <Link
+                        href={`/dashboard/clients/${client.id}/edit`}
+                        className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                      >
+                        <Pencil className="w-3 h-3" />
+                        Editar
+                      </Link>
+                      <DeleteButton
+                        endpoint={`/api/clients/${client.id}`}
+                        onSuccess="/dashboard/clients"
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}
