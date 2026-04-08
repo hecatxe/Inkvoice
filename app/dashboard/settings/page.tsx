@@ -22,9 +22,7 @@ export default async function SettingsPage() {
           Configura tu perfil y preferencias de facturación
         </p>
       </div>
-      <div className="max-w-2xl mx-auto">
-        <SettingsForm user={user} />
-      </div>
+      <SettingsForm user={user} />
     </div>
   );
 }

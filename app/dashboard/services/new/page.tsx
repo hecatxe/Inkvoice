@@ -11,9 +11,7 @@ export default function NewServicePage() {
           Añade un servicio habitual para usarlo en tus facturas
         </p>
       </div>
-      <div className="max-w-2xl mx-auto">
-        <ServiceForm />
-      </div>
+      <ServiceForm />
     </div>
   );
 }
