@@ -43,7 +43,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="flex h-screen bg-zinc-50">
+    <div className="font-sans flex h-screen bg-zinc-50">
       <input id="menu-toggle" type="checkbox" className="hidden peer" />
       <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-white border-b border-zinc-200 flex items-center justify-between px-4 z-40">
         <h1 className="font-bold">Inkvoice</h1>

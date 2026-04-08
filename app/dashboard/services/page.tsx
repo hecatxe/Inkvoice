@@ -41,7 +41,8 @@ export default async function ServicesPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+        <>
+        <div className="hidden md:block bg-white rounded-xl border border-zinc-200 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-zinc-100 bg-zinc-50">
@@ -100,6 +101,51 @@ export default async function ServicesPage() {
             </tbody>
           </table>
         </div>
+        {/* Móvil */}
+        <div className="md:hidden space-y-3">
+            {services.map((service) => (
+              <div
+                key={service.id}
+                className="bg-white rounded-xl border border-zinc-200 p-4"
+              >
+                {/* Cabecera de la tarjeta */}
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <p className="font-semibold text-zinc-900">{service.name}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-sm mb-4">
+                  <div>
+                    <p className="text-xs text-zinc-400 mb-0.5">Descripción</p>
+                    <p className="text-zinc-700">{service.description ?? "—"}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-400 mb-0.5">Precio</p>
+                    <p className="text-zinc-700">{formatCurrency(service.unitPrice)}</p>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-xs text-zinc-400 mb-0.5">Unidad</p>
+                    <p className="text-zinc-700">{service.unit ?? "—"}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 pt-3 border-t border-zinc-100">
+                  <Link
+                    href={`/dashboard/services/${service.id}/edit`}
+                    className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    Editar
+                  </Link>
+                  <DeleteButton
+                     endpoint={`/api/services/${service.id}`}
+                        onSuccess="/dashboard/services"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

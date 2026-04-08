@@ -48,92 +48,145 @@ export default async function DeliveryNotesPage() {
           <p className="text-sm mt-1">Crea tu primer albarán</p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-zinc-100 bg-zinc-50">
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Número
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Cliente
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Emisión
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Entrega
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Total
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Estado
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {deliveryNotes.map((note) => (
-                <tr
-                  key={note.id}
-                  className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50 transition-colors"
-                >
-                  <td className="px-4 py-3 font-medium text-zinc-900">
-                    {note.number}
-                  </td>
-                  <td className="px-4 py-3 text-zinc-600">
-                    {note.client.name}
-                  </td>
-                  <td className="px-4 py-3 text-zinc-500">
-                    {formatDate(note.issueDate)}
-                  </td>
-                  <td className="px-4 py-3 text-zinc-500">
-                    {note.deliveryDate ? formatDate(note.deliveryDate) : "—"}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-zinc-900">
-                    {formatCurrency(note.total)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${getDeliveryNoteStatusColor(note.status)}`}
-                    >
-                      {getDeliveryNoteStatusLabel(note.status)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      {note.status !== "CONVERTED" && (
-                        <>
-                          <ConvertToInvoiceButton deliveryNoteId={note.id} />
-                          <Link
-                            href={`/dashboard/delivery-notes/${note.id}/edit`}
-                            className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
-                          >
-                            <Pencil className="w-3 h-3" />
-                            Editar
-                          </Link>
-                          <DeleteButton
-                            endpoint={`/api/delivery-notes/${note.id}`}
-                            onSuccess="/dashboard/delivery-notes"
-                          />
-                        </>
-                      )}
-                      {note.status === "CONVERTED" && (
-                        <span className="text-violet-600 text-xs font-medium flex items-center gap-1">
-                          <FileText className="w-3 h-3" />
-                          Convertido
-                        </span>
-                      )}
-                    </div>
-                  </td>
+        <>
+          <div className="hidden md:block bg-white rounded-xl border border-zinc-200 overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-zinc-100 bg-zinc-50">
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Número
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Cliente
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Emisión
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Entrega
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Total
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Estado
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Acciones
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {deliveryNotes.map((note) => (
+                  <tr
+                    key={note.id}
+                    className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50 transition-colors"
+                  >
+                    <td className="px-4 py-3 font-medium text-zinc-900">
+                      {note.number}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-600">
+                      {note.client.name}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-500">
+                      {formatDate(note.issueDate)}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-500">
+                      {note.deliveryDate ? formatDate(note.deliveryDate) : "—"}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-zinc-900">
+                      {formatCurrency(note.total)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs font-medium ${getDeliveryNoteStatusColor(note.status)}`}
+                      >
+                        {getDeliveryNoteStatusLabel(note.status)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {note.status !== "CONVERTED" && (
+                          <>
+                            <ConvertToInvoiceButton deliveryNoteId={note.id} />
+                            <Link
+                              href={`/dashboard/delivery-notes/${note.id}/edit`}
+                              className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                            >
+                              <Pencil className="w-3 h-3" />
+                              Editar
+                            </Link>
+                            <DeleteButton
+                              endpoint={`/api/delivery-notes/${note.id}`}
+                              onSuccess="/dashboard/delivery-notes"
+                            />
+                          </>
+                        )}
+                        {note.status === "CONVERTED" && (
+                          <span className="text-violet-600 text-xs font-medium flex items-center gap-1">
+                            <FileText className="w-3 h-3" />
+                            Convertido
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Móvil */}
+          <div className="md:hidden space-y-3">
+            {deliveryNotes.map((note) => (
+              <div
+                key={note.id}
+                className="bg-white rounded-xl border border-zinc-200 p-4"
+              >
+                {/* Cabecera de la tarjeta */}
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <p className="font-semibold text-zinc-900">{note.number}</p>
+                    <p className="text-sm text-zinc-500 mt-0.5">
+                      {note.client.name}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-sm mb-4">
+                  <div>
+                    <p className="text-xs text-zinc-400 mb-0.5">Emisión</p>
+                    <p className="text-zinc-700">
+                      {formatDate(note.issueDate)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-400 mb-0.5">Vencimiento</p>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-xs text-zinc-400 mb-0.5">Total</p>
+                    <p className="font-semibold text-zinc-900 text-base">
+                      {formatCurrency(note.total)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 pt-3 border-t border-zinc-100">
+                  <Link
+                    href={`/dashboard/invoices/${note.id}/edit`}
+                    className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    Editar
+                  </Link>
+                  <DeleteButton
+                    endpoint={`/api/invoices/${note.id}`}
+                    onSuccess="/dashboard/invoices"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
