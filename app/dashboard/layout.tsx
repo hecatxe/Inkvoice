@@ -8,6 +8,8 @@ import {
   Briefcase,
   Settings,
   ClipboardList,
+  Menu,
+  X,
 } from "lucide-react";
 import SignOutButton from "@/components/signout";
 
@@ -42,10 +44,37 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex h-screen bg-zinc-50">
-      <aside className="w-64 bg-white border-r border-zinc-200 flex flex-col">
-        <div className="p-6 border-b border-zinc-200">
-          <h1 className="text-xl font-bold text-zinc-900">Inkvoice</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">{session.user.email}</p>
+      <input id="menu-toggle" type="checkbox" className="hidden peer" />
+      <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-white border-b border-zinc-200 flex items-center justify-between px-4 z-40">
+        <h1 className="font-bold">Inkvoice</h1>
+
+        <label htmlFor="menu-toggle" className="cursor-pointer">
+          <Menu className="w-6 h-6" />
+        </label>
+      </div>
+
+      <label
+        htmlFor="menu-toggle"
+        className="fixed inset-0 bg-black/40 z-30 opacity-0 pointer-events-none peer-checked:opacity-100 peer-checked:pointer-events-auto md:hidden"
+      />
+
+      <aside
+        className="
+          fixed md:static top-0 left-0 z-40 h-full w-64 bg-white border-r border-zinc-200 flex flex-col
+          transform -translate-x-full peer-checked:translate-x-0
+          transition-transform duration-300
+          md:translate-x-0
+        "
+      >
+        <div className="p-6 border-b border-zinc-200 flex justify-between items-center">
+          <div>
+            <h1 className="text-xl font-bold text-zinc-900">Inkvoice</h1>
+            <p className="text-xs text-zinc-500 mt-0.5">{session.user.email}</p>
+          </div>
+
+          <label htmlFor="menu-toggle" className="md:hidden cursor-pointer">
+            <X className="w-5 h-5" />
+          </label>
         </div>
 
         <nav className="flex-1 p-4 space-y-1">
@@ -86,8 +115,8 @@ export default async function DashboardLayout({
         </div>
       </aside>
 
-      <main className="flex-1 overflow-auto">
-        <div className="p-8">{children}</div>
+      <main className="flex-1 overflow-auto w-full">
+        <div className="p-4 md:p-8 pt-16 md:pt-8">{children}</div>
       </main>
     </div>
   );

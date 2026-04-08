@@ -45,82 +45,84 @@ export default async function InvoicesPage() {
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-zinc-100 bg-zinc-50">
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Número
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Cliente
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Fecha
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Vencimiento
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Total
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Estado
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-zinc-500">
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((invoice) => (
-                <tr
-                  key={invoice.id}
-                  className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50 transition-colors"
-                >
-                  <td className="px-4 py-3 font-medium text-zinc-900">
-                    {invoice.number}
-                  </td>
-                  <td className="px-4 py-3 text-zinc-600">
-                    {invoice.client.name}
-                  </td>
-                  <td className="px-4 py-3 text-zinc-500">
-                    {formatDate(invoice.issueDate)}
-                  </td>
-                  <td className="px-4 py-3 text-zinc-500">
-                    {formatDate(invoice.dueDate)}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-zinc-900">
-                    {formatCurrency(invoice.total)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusSelect
-                      invoiceId={invoice.id}
-                      currentStatus={invoice.status}
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <DownloadPDFButton
-                        invoiceId={invoice.id}
-                        invoiceNumber={invoice.number}
-                      />
-                      <Link
-                        href={`/dashboard/invoices/${invoice.id}/edit`}
-                        className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
-                      >
-                        <Pencil className="w-3 h-3" />
-                        Editar
-                      </Link>
-                      <DeleteButton
-                        endpoint={`/api/invoices/${invoice.id}`}
-                        onSuccess="/dashboard/invoices"
-                      />
-                    </div>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-zinc-100 bg-zinc-50">
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Número
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Cliente
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Fecha
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Vencimiento
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Total
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Estado
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-zinc-500">
+                    Acciones
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {invoices.map((invoice) => (
+                  <tr
+                    key={invoice.id}
+                    className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50 transition-colors"
+                  >
+                    <td className="px-4 py-3 font-medium text-zinc-900">
+                      {invoice.number}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-600">
+                      {invoice.client.name}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-500">
+                      {formatDate(invoice.issueDate)}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-500">
+                      {formatDate(invoice.dueDate)}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-zinc-900">
+                      {formatCurrency(invoice.total)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusSelect
+                        invoiceId={invoice.id}
+                        currentStatus={invoice.status}
+                      />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <DownloadPDFButton
+                          invoiceId={invoice.id}
+                          invoiceNumber={invoice.number}
+                        />
+                        <Link
+                          href={`/dashboard/invoices/${invoice.id}/edit`}
+                          className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          Editar
+                        </Link>
+                        <DeleteButton
+                          endpoint={`/api/invoices/${invoice.id}`}
+                          onSuccess="/dashboard/invoices"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

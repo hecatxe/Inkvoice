@@ -26,7 +26,10 @@ export default async function EditClientPage({
         <h1 className="text-2xl font-bold text-zinc-900">Editar cliente</h1>
         <p className="text-zinc-500 mt-1">{client.name}</p>
       </div>
-      <ClientForm client={client} />
+      <div className="max-w-2xl mx-auto">
+        <ClientForm client={client} />
+      </div>
+      
     </div>
   );
 }

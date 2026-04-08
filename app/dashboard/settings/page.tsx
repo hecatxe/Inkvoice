@@ -18,9 +18,13 @@ export default async function SettingsPage() {
     <div>
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-zinc-900">Ajustes</h1>
-        <p className="text-zinc-500 mt-1">Configura tu perfil y preferencias de facturación</p>
+        <p className="text-zinc-500 mt-1">
+          Configura tu perfil y preferencias de facturación
+        </p>
       </div>
-      <SettingsForm user={user} />
+      <div className="max-w-2xl mx-auto">
+        <SettingsForm user={user} />
+      </div>
     </div>
   );
 }

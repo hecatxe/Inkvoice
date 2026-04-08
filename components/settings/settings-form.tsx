@@ -69,10 +69,10 @@ export default function SettingsForm({ user }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
+    <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl ">
 
       {/* Datos personales */}
-      <div className="bg-white rounded-xl border border-zinc-200 p-6">
+      <div className="bg-white rounded-xl border border-zinc-200 p-6 ">
         <h2 className="font-semibold text-zinc-900 mb-4">Datos personales</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
