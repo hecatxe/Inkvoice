@@ -9,6 +9,7 @@ const TEXT_MUTED = "#71717a";
 const BORDER = "#e4e4e7";
 const WHITE = "#ffffff";
 
+
 const styles = StyleSheet.create({
   page: {
     fontFamily: "Helvetica",

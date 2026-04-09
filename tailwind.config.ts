@@ -1,4 +1,3 @@
-
 module.exports = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
@@ -7,8 +6,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: "var(--font-sans)",
-        display: ["var(--font-display)"],
+        sans: ["var(--font-sans)", "sans-serif"],
+        logo: ["var(--font-logo)", "sans"],
       },
     },
   },

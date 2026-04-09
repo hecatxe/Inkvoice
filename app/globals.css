@@ -9,6 +9,9 @@
     @apply font-semibold tracking-tight;
   }
 }
+.font-logo {
+  font-family: var(--font-logo) !important;
+}
 
 @layer utilities {
   .scrollbar-hide {
