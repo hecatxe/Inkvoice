@@ -92,7 +92,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-zinc-900 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg text-sm font-medium border border-transparent hover:bg-white hover:text-indigo-600 hover:border-indigo-600 active:bg-indigo-800 transition-colors disabled:opacity-5 0 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           {loading ? "Creando cuenta..." : "Crear cuenta"}

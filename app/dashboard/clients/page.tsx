@@ -41,7 +41,7 @@ export default async function ClientsPage() {
         </div>
       ) : (
         <>
-          <div className="hidden md:block bg-white rounded-xl border border-zinc-200 overflow-hidden">
+          <div className="hidden lg:block bg-white rounded-xl border border-zinc-200 overflow-hidden">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-zinc-100 bg-zinc-50">
@@ -102,7 +102,7 @@ export default async function ClientsPage() {
           </div>
 
           {/* Móvil */}
-          <div className="md:hidden space-y-3">
+          <div className="lg:hidden space-y-3">
             {clients.map((client) => (
               <div
                 key={client.id}

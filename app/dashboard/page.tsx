@@ -160,7 +160,7 @@ export default async function DashboardPage() {
     <div>
       <div className="mb-8">
         <h1 className="font-display text-2xl font-bold text-zinc-900">
-          Bienvenida, {session?.user.name ?? "usuario"}
+          Bienvenido/a, {session?.user.name ?? "usuario"}
         </h1>
         <p className="text-zinc-500 mt-1">
           Aquí tienes un resumen de tu actividad

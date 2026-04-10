@@ -36,7 +36,9 @@ export default function LoginPage() {
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-zinc-200 p-8">
-      <h2 className="text-xl font-semibold text-zinc-900 mb-6">Iniciar sesión</h2>
+      <h2 className="text-xl font-semibold text-zinc-900 mb-6">
+        Iniciar sesión
+      </h2>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -76,7 +78,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-zinc-900 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg text-sm font-medium border border-transparent hover:bg-white hover:text-indigo-600 hover:border-indigo-600 active:bg-indigo-800 transition-colors disabled:opacity-5 0 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           {loading ? "Iniciando sesión..." : "Iniciar sesión"}
@@ -85,7 +87,10 @@ export default function LoginPage() {
 
       <p className="text-sm text-zinc-500 text-center mt-6">
         ¿No tienes cuenta?{" "}
-        <Link href="/register" className="text-zinc-900 font-medium hover:underline">
+        <Link
+          href="/register"
+          className="text-zinc-900 font-medium hover:underline"
+        >
           Regístrate
         </Link>
       </p>

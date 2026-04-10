@@ -1,4 +1,5 @@
 module.exports = {
+  darkMode: "class",
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
     "./components/**/*.{js,ts,jsx,tsx}",
@@ -7,7 +8,7 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", "sans-serif"],
-        logo: ["var(--font-logo)", "sans"],
+        logo: ["var(--font-logo)", "sans-serif"],
       },
     },
   },
