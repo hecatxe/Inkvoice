@@ -20,6 +20,15 @@ export const metadata: Metadata = {
     template: "%s | Inkvoice",
   },
   description: "Gestión de facturas profesional para freelancers y autónomos",
+  robots: {
+    index: false,
+    follow: false,
+  },
+  viewport: {
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 1,
+  },
 };
 
 export default function RootLayout({
