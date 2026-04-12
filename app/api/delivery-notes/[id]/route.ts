@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { deliveryNoteSchema } from "@/lib/validations";
 import { calculateSubtotal, calculateTax, calculateTotal, calculateItemTotal } from "@/utils";
 import { z } from "zod";
-import { revalidateTag } from "next/cache";
+
 
 export async function GET(
   _request: Request,
@@ -88,7 +88,6 @@ export async function PUT(
       },
       include: { client: true, items: true },
     });
-    revalidateTag("fetch", "delivery-notes");
     return NextResponse.json({ data: deliveryNote });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -122,7 +121,6 @@ export async function DELETE(
         { status: 400 }
       );
     }
-    revalidateTag("fetch", "delivery-notes");
     await prisma.deliveryNote.delete({ where: { id } });
 
     return NextResponse.json({ message: "Albarán eliminado" });

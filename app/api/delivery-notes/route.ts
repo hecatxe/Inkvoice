@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { deliveryNoteSchema } from "@/lib/validations";
 import { generateInvoiceNumber, calculateSubtotal, calculateTax, calculateTotal, calculateItemTotal } from "@/utils";
 import { z } from "zod";
-import { revalidateTag } from "next/cache";
 
 export async function GET() {
   try {
@@ -71,7 +70,6 @@ export async function POST(request: Request) {
       },
       include: { client: true, items: true },
     });
-    revalidateTag("fetch", "delivery-notes");
     return NextResponse.json({ data: deliveryNote }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
