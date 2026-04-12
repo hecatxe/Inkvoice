@@ -32,9 +32,10 @@ export async function GET(
     }
 
     const element = React.createElement(InvoicePDF, { invoice, user });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const buffer = await renderToBuffer(element as React.ReactElement<any>);
 
-    return new Response(buffer, {
+    return new Response(buffer as unknown as BodyInit, {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${invoice.number}.pdf"`,
