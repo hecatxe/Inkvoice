@@ -30,9 +30,10 @@ export async function GET(
     if (!deliveryNote || !user) {
       return new Response(JSON.stringify({ error: "Albarán no encontrado" }), { status: 404 });
     }
-
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const element = React.createElement(DeliveryNotePDF, { deliveryNote, user } as any);
-    const buffer = await renderToBuffer(element);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const buffer = await renderToBuffer(element as React.ReactElement<any>);
 
     return new Response(buffer as unknown as BodyInit, {
       headers: {
