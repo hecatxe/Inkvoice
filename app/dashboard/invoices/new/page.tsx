@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import InvoiceForm from "@/components/invoices/invoice-form";
+import { getClients, getServices } from "@/lib/queries";
 
 export const metadata = { title: "Nueva factura" };
 
@@ -9,15 +9,9 @@ export default async function NewInvoicePage() {
   const session = await getServerSession(authOptions);
 
   const [clients, services] = await Promise.all([
-    prisma.client.findMany({
-      where: { userId: session!.user.id },
-      orderBy: { name: "asc" },
-    }),
-    prisma.service.findMany({
-      where: { userId: session!.user.id },
-      orderBy: { name: "asc" },
-    }),
-  ]);
+  getClients(session!.user.id),
+  getServices(session!.user.id),
+]);
 
   return (
     <div>
