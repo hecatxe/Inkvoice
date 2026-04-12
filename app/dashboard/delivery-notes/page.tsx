@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import ConvertToInvoiceButton from "@/components/delivery-notes/convert-to-invoice-button";
 import DeleteButton from "@/components/delete-button";
+import DownloadDeliveryNotePDFButton from "@/components/delivery-notes/download-pdf-button";
 
 export const metadata = { title: "Albaranes" };
 
@@ -103,9 +104,15 @@ export default async function DeliveryNotesPage() {
                       >
                         {getDeliveryNoteStatusLabel(note.status)}
                       </span>
+
+
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
+                        <DownloadDeliveryNotePDFButton
+                              deliveryNoteId={note.id}
+                              deliveryNoteNumber={note.number}
+                            />
                         {note.status !== "CONVERTED" && (
                           <>
                             <ConvertToInvoiceButton deliveryNoteId={note.id} />
@@ -120,6 +127,7 @@ export default async function DeliveryNotesPage() {
                               endpoint={`/api/delivery-notes/${note.id}`}
                               onSuccess="/dashboard/delivery-notes"
                             />
+                            
                           </>
                         )}
                         {note.status === "CONVERTED" && (
