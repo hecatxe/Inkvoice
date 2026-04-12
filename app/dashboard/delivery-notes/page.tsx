@@ -1,6 +1,5 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { ClipboardList, Plus, FileText, Pencil } from "lucide-react";
 import {
   formatCurrency,
@@ -12,17 +11,14 @@ import Link from "next/link";
 import ConvertToInvoiceButton from "@/components/delivery-notes/convert-to-invoice-button";
 import DeleteButton from "@/components/delete-button";
 import DownloadDeliveryNotePDFButton from "@/components/delivery-notes/download-pdf-button";
+import { getDeliveryNotes } from "@/lib/queries";
 
 export const metadata = { title: "Albaranes" };
 
 export default async function DeliveryNotesPage() {
   const session = await getServerSession(authOptions);
 
-  const deliveryNotes = await prisma.deliveryNote.findMany({
-    where: { userId: session!.user.id },
-    include: { client: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const deliveryNotes = await getDeliveryNotes(session!.user.id);
 
   return (
     <div>

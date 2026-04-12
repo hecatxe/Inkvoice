@@ -10,6 +10,7 @@ import {
   calculateItemTotal,
 } from "@/utils";
 import { z } from "zod";
+import { revalidateTag } from "next/cache";
 
 export async function GET(
   _request: Request,
@@ -92,7 +93,7 @@ export async function PUT(
       },
       include: { client: true, items: true },
     });
-
+    revalidateTag("fetch", "invoices");
     return NextResponse.json({ data: invoice });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -126,7 +127,7 @@ export async function PATCH(
       where: { id },
       data: { status },
     });
-
+    revalidateTag("fetch", "invoices");
     return NextResponse.json({ data: invoice });
   } catch {
     return NextResponse.json({ error: "Error interno" }, { status: 500 });
@@ -157,9 +158,8 @@ export async function DELETE(
         { status: 400 }
       );
     }
-
+    revalidateTag("fetch", "invoices");
     await prisma.invoice.delete({ where: { id } });
-
     return NextResponse.json({ message: "Factura eliminada" });
   } catch {
     return NextResponse.json({ error: "Error interno" }, { status: 500 });

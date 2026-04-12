@@ -1,20 +1,17 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { Briefcase, Plus, Pencil } from "lucide-react";
 import { formatCurrency } from "@/utils";
 import Link from "next/link";
 import DeleteButton from "@/components/delete-button";
+import { getServices } from "@/lib/queries";
 
 export const metadata = { title: "Servicios" };
 
 export default async function ServicesPage() {
   const session = await getServerSession(authOptions);
 
-  const services = await prisma.service.findMany({
-    where: { userId: session!.user.id },
-    orderBy: { createdAt: "desc" },
-  });
+  const services = await getServices(session!.user.id);
 
   return (
     <div>

@@ -1,23 +1,19 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { FileText, Plus, Pencil } from "lucide-react";
 import { formatCurrency, formatDate } from "@/utils";
 import Link from "next/link";
 import StatusSelect from "@/components/invoices/status-select";
 import DownloadPDFButton from "@/components/invoices/download-pdf-button";
 import DeleteButton from "@/components/delete-button";
+import { getInvoices } from "@/lib/queries";
 
 export const metadata = { title: "Facturas" };
 
 export default async function InvoicesPage() {
   const session = await getServerSession(authOptions);
 
-  const invoices = await prisma.invoice.findMany({
-    where: { userId: session!.user.id },
-    include: { client: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const invoices = await getInvoices(session!.user.id);
 
   return (
     <div>

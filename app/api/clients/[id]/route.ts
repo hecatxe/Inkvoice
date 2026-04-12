@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { clientSchema } from "@/lib/validations";
 import { z } from "zod";
+import { revalidateTag } from "next/cache";
 
 export async function PUT(
   request: Request,
@@ -29,6 +30,7 @@ export async function PUT(
       where: { id },
       data,
     });
+    revalidateTag("fetch", "clients");
 
     return NextResponse.json({ data: client });
   } catch (error) {
@@ -56,7 +58,7 @@ export async function DELETE(
     if (!existing) {
       return NextResponse.json({ error: "Cliente no encontrado" }, { status: 404 });
     }
-
+    revalidateTag("fetch", "clients");
     await prisma.client.delete({ where: { id } });
 
     return NextResponse.json({ message: "Cliente eliminado" });

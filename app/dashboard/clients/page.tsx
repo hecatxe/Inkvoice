@@ -1,19 +1,16 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { Users, Plus, Pencil } from "lucide-react";
 import Link from "next/link";
 import DeleteButton from "@/components/delete-button";
+import { getClients } from "@/lib/queries";
 
 export const metadata = { title: "Clientes" };
 
 export default async function ClientsPage() {
   const session = await getServerSession(authOptions);
 
-  const clients = await prisma.client.findMany({
-    where: { userId: session!.user.id },
-    orderBy: { createdAt: "desc" },
-  });
+  const clients = await getClients(session!.user.id);
 
   return (
     <div>

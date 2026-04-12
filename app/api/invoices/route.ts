@@ -11,6 +11,7 @@ import {
   calculateItemTotal,
 } from "@/utils";
 import { z } from "zod";
+import { revalidateTag } from "next/cache";
 
 export async function GET() {
   try {
@@ -78,7 +79,9 @@ export async function POST(request: Request) {
         where: { id: session.user.id },
         data: { nextInvoiceNumber: { increment: 1 } },
       }),
+
     ]);
+    revalidateTag("fetch", "invoices");
 
     return NextResponse.json({ data: invoice }, { status: 201 });
   } catch (error) {

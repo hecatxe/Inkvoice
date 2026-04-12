@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { clientSchema } from "@/lib/validations";
 import { z } from "zod";
+import { revalidateTag } from "next/cache";
 
 export async function GET() {
   try {
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
     const client = await prisma.client.create({
       data: { userId: session.user.id, ...data },
     });
-
+    revalidateTag("fetch", "clients");
     return NextResponse.json({ data: client }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {

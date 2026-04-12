@@ -1,29 +1,18 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/utils";
 import { FileText, Users, ClipboardList, TrendingUp } from "lucide-react";
 import MonthlyRevenueChart from "@/components/graficas/monthly-revenue";
 import ClientRevenueChart from "@/components/graficas/client-revenue";
 import InvoiceStatusChart from "@/components/graficas/invoice-status";
+import { getDashboardStats } from "@/lib/queries";
 
 export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
 
-  const [invoices, clients, deliveryNotes] = await Promise.all([
-    prisma.invoice.findMany({
-      where: { userId: session!.user.id },
-      include: { client: true },
-    }),
-    prisma.client.findMany({
-      where: { userId: session!.user.id },
-    }),
-    prisma.deliveryNote.findMany({
-      where: { userId: session!.user.id },
-    }),
-  ]);
+  const { invoices, clients, deliveryNotes } = await getDashboardStats(session!.user.id);
 
   // Stats
   const totalRevenue = invoices

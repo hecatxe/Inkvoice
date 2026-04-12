@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { serviceSchema } from "@/lib/validations";
 import { z } from "zod";
+import { revalidateTag } from "next/cache";
 
 export async function PUT(
   request: Request,
@@ -29,7 +30,7 @@ export async function PUT(
       where: { id },
       data,
     });
-
+    revalidateTag("fetch", "services");
     return NextResponse.json({ data: service });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -56,7 +57,7 @@ export async function DELETE(
     if (!existing) {
       return NextResponse.json({ error: "Servicio no encontrado" }, { status: 404 });
     }
-
+    revalidateTag("fetch", "services");
     await prisma.service.delete({ where: { id } });
 
     return NextResponse.json({ message: "Servicio eliminado" });
