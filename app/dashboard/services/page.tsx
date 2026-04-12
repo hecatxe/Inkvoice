@@ -3,7 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { Briefcase, Plus, Pencil } from "lucide-react";
 import { formatCurrency } from "@/utils";
 import Link from "next/link";
-import DeleteButton from "@/components/delete-button";
+import DeleteButton from "@/components/ui/delete-button";
 import { getServices } from "@/lib/queries";
 
 export const metadata = { title: "Servicios" };

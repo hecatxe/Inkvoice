@@ -9,7 +9,7 @@ import {
 } from "@/utils";
 import Link from "next/link";
 import ConvertToInvoiceButton from "@/components/delivery-notes/convert-to-invoice-button";
-import DeleteButton from "@/components/delete-button";
+import DeleteButton from "@/components/ui/delete-button";
 import DownloadDeliveryNotePDFButton from "@/components/delivery-notes/download-pdf-button";
 import { getDeliveryNotes } from "@/lib/queries";
 

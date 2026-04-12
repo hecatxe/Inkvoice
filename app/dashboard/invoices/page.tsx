@@ -5,7 +5,7 @@ import { formatCurrency, formatDate } from "@/utils";
 import Link from "next/link";
 import StatusSelect from "@/components/invoices/status-select";
 import DownloadPDFButton from "@/components/invoices/download-pdf-button";
-import DeleteButton from "@/components/delete-button";
+import DeleteButton from "@/components/ui/delete-button";
 import { getInvoices } from "@/lib/queries";
 
 export const metadata = { title: "Facturas" };

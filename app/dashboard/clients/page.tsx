@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { Users, Plus, Pencil } from "lucide-react";
 import Link from "next/link";
-import DeleteButton from "@/components/delete-button";
+import DeleteButton from "@/components/ui/delete-button";
 import { getClients } from "@/lib/queries";
 
 export const metadata = { title: "Clientes" };

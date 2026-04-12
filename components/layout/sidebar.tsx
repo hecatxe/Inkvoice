@@ -10,7 +10,7 @@ import {
   Settings,
   ClipboardList,
 } from "lucide-react";
-import SignOutButton from "@/components/signout";
+import SignOutButton from "@/components/ui/signout";
 import { cn } from "@/utils";
 
 const NAV_ITEMS = [
