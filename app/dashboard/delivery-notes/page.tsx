@@ -100,15 +100,13 @@ export default async function DeliveryNotesPage() {
                       >
                         {getDeliveryNoteStatusLabel(note.status)}
                       </span>
-
-
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <DownloadDeliveryNotePDFButton
-                              deliveryNoteId={note.id}
-                              deliveryNoteNumber={note.number}
-                            />
+                          deliveryNoteId={note.id}
+                          deliveryNoteNumber={note.number}
+                        />
                         {note.status !== "CONVERTED" && (
                           <>
                             <ConvertToInvoiceButton deliveryNoteId={note.id} />
@@ -123,7 +121,6 @@ export default async function DeliveryNotesPage() {
                               endpoint={`/api/delivery-notes/${note.id}`}
                               onSuccess="/dashboard/delivery-notes"
                             />
-                            
                           </>
                         )}
                         {note.status === "CONVERTED" && (
@@ -175,6 +172,10 @@ export default async function DeliveryNotesPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 pt-3 border-t border-zinc-100">
+                  <DownloadDeliveryNotePDFButton
+                    deliveryNoteId={note.id}
+                    deliveryNoteNumber={note.number}
+                  />
                   <Link
                     href={`/dashboard/invoices/${note.id}/edit`}
                     className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
